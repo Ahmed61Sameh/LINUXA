@@ -1,0 +1,33 @@
+2026-12-04 17:18:05,330 | main | INFO | LINUXA started, waiting for the wake word...
+2026-12-04 17:18:12,746 | main | INFO | {"event": "wake_word_detected", "score": 92.45}
+2026-12-04 17:18:15,524 | orchestrator | INFO | {"event": "recording_done", "file": "recorded_commands/command_20261204_171812_747069.wav"}
+2026-12-04 17:18:16,879 | orchestrator | INFO | {"event": "failed", "step": "stt", "error": "NO_SPEECH", "detail": "No speech detected"}
+2026-12-04 17:18:24,229 | main | INFO | {"event": "wake_word_detected", "score": 84.21}
+2026-12-04 17:18:36,369 | orchestrator | INFO | {"event": "recording_done", "file": "recorded_commands/command_20261204_171824_229374.wav"}
+2026-12-04 17:18:45,695 | orchestrator | INFO | {"event": "transcribed", "text": "أعمل فايل اسمه أحمد المتدد بتاعه .txt موجود في الهوم", "language": "ar", "confidence": 0.672}
+2026-12-04 17:18:46,786 | orchestrator | INFO | {"event": "llm_output", "commands": [{"action": "create", "target": "file", "name": "أحمد.txt", "location": "Home"}]}
+2026-12-04 17:18:46,786 | orchestrator | INFO | {"event": "validated", "command": {"action": "create", "target": "file", "name": "أحمد.txt", "location": "Home"}}
+2026-12-04 17:18:46,787 | orchestrator | INFO | {"event": "executed", "command": {"action": "create", "target": "file", "name": "أحمد.txt", "location": "Home"}, "result": "file أحمد.txt created in /home/ahmed "}
+2026-12-04 17:18:57,193 | main | INFO | {"event": "wake_word_detected", "score": 97.41}
+2026-12-04 17:19:09,080 | orchestrator | INFO | {"event": "recording_done", "file": "recorded_commands/command_20261204_171857_194204.wav"}
+2026-12-04 17:19:13,255 | orchestrator | INFO | {"event": "transcribed", "text": "امسح الفيل الاسم أحمد الامترات بتاعه .txt الموجود في الهؤم", "language": "ar", "confidence": 0.638}
+2026-12-04 17:19:14,315 | orchestrator | INFO | {"event": "llm_output", "commands": [{"action": "delete", "target": "file", "name": "أحمد الامترات بتاعه .txt", "location": "Home"}]}
+2026-12-04 17:19:14,315 | orchestrator | INFO | {"event": "confirmation_requested", "command": {"action": "delete", "target": "file", "name": "أحمد الامترات بتاعه .txt", "location": "Home"}}
+2026-12-04 17:19:23,082 | orchestrator | INFO | {"event": "cancelled", "command": {"action": "delete", "target": "file", "name": "أحمد الامترات بتاعه .txt", "location": "Home"}}
+2026-12-04 17:19:28,517 | main | INFO | {"event": "wake_word_detected", "score": 97.07}
+2026-12-04 17:19:40,246 | orchestrator | INFO | {"event": "recording_done", "file": "recorded_commands/command_20261204_171928_517334.wav"}
+2026-12-04 17:19:44,295 | orchestrator | INFO | {"event": "transcribed", "text": "امتحي الفايل اللي اسمه أحمد.txt الموجود في الهوم", "language": "ar", "confidence": 0.655}
+2026-12-04 17:19:46,676 | orchestrator | INFO | {"event": "llm_output", "commands": [{"action": "delete", "target": "file", "name": "أحمد.txt", "location": "Home"}]}
+2026-12-04 17:19:46,676 | orchestrator | INFO | {"event": "confirmation_requested", "command": {"action": "delete", "target": "file", "name": "أحمد.txt", "location": "Home"}}
+2026-12-04 17:20:02,417 | orchestrator | INFO | {"event": "confirmed", "command": {"action": "delete", "target": "file", "name": "أحمد.txt", "location": "Home"}}
+2026-12-04 17:20:02,455 | orchestrator | INFO | {"event": "executed", "command": {"action": "delete", "target": "file", "name": "أحمد.txt", "location": "Home"}, "result": "file أحمد.txt moved to trash"}
+2026-12-04 17:20:10,195 | main | INFO | {"event": "wake_word_detected", "score": 65.27}
+2026-12-04 17:20:21,760 | orchestrator | INFO | {"event": "recording_done", "file": "recorded_commands/command_20261204_172010_195786.wav"}
+2026-12-04 17:20:25,907 | orchestrator | INFO | {"event": "failed", "step": "stt", "error": "LOW_CONFIDENCE", "detail": "Confidence (0.583) below threshold (0.6)"}
+2026-12-04 17:20:39,854 | main | INFO | {"event": "wake_word_detected", "score": 93.45}
+2026-12-04 17:20:51,595 | orchestrator | INFO | {"event": "recording_done", "file": "recorded_commands/command_20261204_172039_855141.wav"}
+2026-12-04 17:20:55,755 | orchestrator | INFO | {"event": "transcribed", "text": "امسحي الفايل اللي اسمه البولبول.txt الموجود في الهوب", "language": "ar", "confidence": 0.617}
+2026-12-04 17:20:58,358 | orchestrator | INFO | {"event": "llm_output", "commands": [{"action": "delete", "target": "file", "name": "البولبول.txt"}]}
+2026-12-04 17:20:58,358 | orchestrator | INFO | {"event": "confirmation_requested", "command": {"action": "delete", "target": "file", "name": "البولبول.txt"}}
+2026-12-04 17:21:04,741 | orchestrator | INFO | {"event": "confirmed", "command": {"action": "delete", "target": "file", "name": "البولبول.txt"}}
+2026-12-04 17:21:04,747 | orchestrator | INFO | {"event": "executed", "command": {"action": "delete", "target": "file", "name": "البولبول.txt"}, "result": "file البولبول.txt moved to trash"}

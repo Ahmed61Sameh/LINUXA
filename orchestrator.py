@@ -45,7 +45,6 @@ def is_supported(cmd):
 
 
 def confirmation_message(cmd):
-    # module 5 only says "confirm"; the sentence shown to the user is built here
     action = str(cmd.get("action") or "").lower()
     target = str(cmd.get("target") or "").lower()
     name = cmd.get("name")
@@ -93,7 +92,6 @@ def handle_command(cmd, text=None):
 
 
 def handle_voice_command():
-    # module 1: record
     audio = record()
     if audio is None:
         log_event(log, events.FAILED, step="record")
