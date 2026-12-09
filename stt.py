@@ -7,11 +7,6 @@ import time
 from faster_whisper import WhisperModel
 import stt_config as cfg
 
-
-# ============================================================
-# Model Singleton
-# ============================================================
-
 _model = None
 
 
@@ -28,20 +23,11 @@ def get_model():
 
     return _model
 
-
-# ============================================================
-# Constants
-# ============================================================
-
 HALLUCINATIONS_LOWER = {
     h.lower().strip()
     for h in cfg.HALLUCINATIONS
 }
 
-
-# ============================================================
-# Result Helper
-# ============================================================
 
 def make_result(**kwargs):
     result = {
@@ -60,13 +46,10 @@ def make_result(**kwargs):
     return result
 
 
-# ============================================================
-# Text Cleaning
-# ============================================================
-
 def clean_text(text):
     text = " ".join(text.split())
 
+    # إزالة wake word
     for wake_word in cfg.WAKE_WORDS:
         if text.lower().startswith(wake_word.lower()):
             text = text[len(wake_word):].strip()
@@ -74,15 +57,16 @@ def clean_text(text):
 
     text = text.strip(" ,،.؟?!")
 
+    # إزالة الهلوسات
     if text.lower() in HALLUCINATIONS_LOWER:
         return ""
 
+    # توحيد أسماء التطبيقات والكلمات الإنجليزية
+    for source, target in cfg.APP_SYNONYMS.items():
+        text = text.replace(source, target)
+
     return text
 
-
-# ============================================================
-# Confidence Calculation
-# ============================================================
 
 def calc_confidence(segments):
     if not segments:
@@ -101,10 +85,6 @@ def calc_confidence(segments):
 
     return round(total / len(segments), 3)
 
-
-# ============================================================
-# Single Transcription
-# ============================================================
 
 def transcribe_once(audio_path, language):
     model = get_model()
@@ -142,10 +122,6 @@ def transcribe_once(audio_path, language):
     }
 
 
-# ============================================================
-# Language Selection
-# ============================================================
-
 def run_mode(audio_path):
     mode = cfg.LANGUAGE_MODE
 
@@ -165,21 +141,15 @@ def run_mode(audio_path):
         if not en_result["text"]:
             return ar_result
 
-        return (
-            ar_result
-            if ar_result["confidence"]
-            >= en_result["confidence"]
-            else en_result
-        )
+        if en_result["confidence"] > ar_result["confidence"]:
+            return en_result
+
+        return ar_result
 
     raise ValueError(
         f"Invalid LANGUAGE_MODE: {mode}"
     )
 
-
-# ============================================================
-# Main STT Function
-# ============================================================
 
 def speech_to_text(audio_path):
     start_time = time.time()
@@ -240,11 +210,6 @@ def speech_to_text(audio_path):
                 2,
             ),
         )
-
-
-# ============================================================
-# CLI
-# ============================================================
 
 if __name__ == "__main__":
 

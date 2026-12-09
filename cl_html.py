@@ -1,14 +1,16 @@
-# LINUXA - HTML interface host (replaces the Tkinter cl.py window).
-# Install:  pip install pywebview
-# Same contract as before, so the backend integration stays the same:
-#   app.show_backend_result(result_dict)   app.set_audio_level(0.0 .. 1.0)
-#   mock_start_recording / mock_stop_recording / mock_confirm_action / mock_cancel_action
-# Launch is the same too:  app = Linuxa(); app.mainloop()
+# LINUXA - HTML interface host (PyWebView).
+# Install (inside the venv):  pip install "pywebview[qt]"
+#
+# This file only talks to the page. The real logic lives in main_gui.py, which sets:
+#   app.on_start    -> user pressed the mic button (manual start, no wake word)
+#   app.on_stop     -> user pressed the mic button again (manual stop)
+#   app.on_confirm  -> user pressed Yes on the confirmation screen
+#   app.on_cancel   -> user pressed No
+# and calls:
+#   app.start_listening()  app.stop_listening()  app.show_backend_result(dict)  app.set_audio_level(0..1)
 import json
 import os
-import random
 import threading
-import time
 
 import webview
 
@@ -21,102 +23,111 @@ class _Bridge:
     def __init__(self, app):
         self._app = app
 
-    def _run(self, fn):
+    def _run(self, name):
         try:
-            fn()
+            fn = getattr(self._app, name, None)
+            if fn:
+                fn()
             return {"ok": True}
         except Exception as e:
             return {"ok": False, "error": str(e)}
 
     def start_recording(self):
-        return self._run(self._app.mock_start_recording)
+        return self._run("on_start")
 
     def stop_recording(self):
-        return self._run(self._app.mock_stop_recording)
+        return self._run("on_stop")
 
     def confirm(self):
-        return self._run(self._app.mock_confirm_action)
+        return self._run("on_confirm")
 
     def cancel(self):
-        return self._run(self._app.mock_cancel_action)
+        return self._run("on_cancel")
 
 
 class Linuxa:
-    def __init__(self):
+    def __init__(self, hidden=False):
+        self._hide_timer = None
+        self.hide_on_close = hidden     # background mode: the X button hides the window, it does not quit
+        self.on_start = None
+        self.on_stop = None
+        self.on_confirm = None
+        self.on_cancel = None
         self.window = webview.create_window(
             "LINUXA - Sound OS",
             os.path.join(HERE, "index.html"),
             js_api=_Bridge(self),
             width=1280, height=820, min_size=(980, 640),
+            hidden=hidden,
         )
+        self.window.events.closing += self._on_closing
 
-    def mainloop(self):
-        webview.start()
+    def _on_closing(self):
+        if self.hide_on_close:
+            self.window.hide()
+            return False                # cancel the close
 
-    # ---- the only calls the backend needs ----
+    def mainloop(self, on_ready=None):
+        # on_ready runs in its own thread once the GUI loop is up
+        if on_ready:
+            webview.start(on_ready)
+        else:
+            webview.start()
+
+    # ---- background mode: show on wake word, hide when the session is over ----
+    def _cancel_hide(self):
+        if self._hide_timer is not None:
+            self._hide_timer.cancel()
+            self._hide_timer = None
+
+    def show(self):
+        self._cancel_hide()
+        try:
+            self.window.show()
+            self.window.on_top = True                   # pop above other windows for a moment
+            threading.Timer(1.5, self._drop_on_top).start()
+        except Exception:
+            pass
+
+    def _drop_on_top(self):
+        try:
+            self.window.on_top = False
+        except Exception:
+            pass
+
+    def hide(self):
+        try:
+            self.window.hide()
+        except Exception:
+            pass
+
+    def hide_later(self, seconds):
+        self._cancel_hide()
+        self._hide_timer = threading.Timer(seconds, self.hide)
+        self._hide_timer.daemon = True
+        self._hide_timer.start()
+
+    def _js(self, code):
+        try:
+            self.window.evaluate_js(code)
+        except Exception:
+            pass
+
     def show_backend_result(self, result):
-        try:
-            self.window.evaluate_js(f"linuxa.showBackendResult({json.dumps(result, ensure_ascii=False)})")
-        except Exception:
-            pass
+        self._js(f"linuxa.showBackendResult({json.dumps(result, ensure_ascii=False)})")
 
-    # ---- hands-free (wake word) ----
-    # Backend heard the wake word and already opened the mic: show the listening screen.
     def start_listening(self):
-        try:
-            self.window.evaluate_js("linuxa.startListening()")
-        except Exception:
-            pass
+        self._js("linuxa.startListening()")
 
-    # Backend decided the user finished speaking: show the processing screen
-    # (starts the 120s timeout). Then send the result with show_backend_result.
     def stop_listening(self):
-        try:
-            self.window.evaluate_js("linuxa.stopListening()")
-        except Exception:
-            pass
+        self._js("linuxa.stopListening()")
+
+    def show_processing(self):
+        # used after a spoken yes/no: leave the confirm screen, show "processing" (+ 120s timeout)
+        self._js("view('busy');wait()")
 
     def set_audio_level(self, level):
-        try:
-            self.window.evaluate_js(f"linuxa.setAudioLevel({float(level)})")
-        except Exception:
-            pass
-
-    # ---- MOCKS: replace with real backend calls (same as before) ----
-    def mock_start_recording(self):
-        print("[Backend Mock] Recording started...")
-
-    def mock_stop_recording(self):
-        print("[Backend Mock] Recording stopped. Processing...")
-        threading.Thread(target=self._mock_backend_processing, daemon=True).start()
-
-    def _mock_backend_processing(self):
-        time.sleep(2.5)
-        s = random.choice(["success", "error", "confirmation"])
-        if s == "success":
-            self.show_backend_result({"success": True, "transcription": "Open Google Chrome",
-                                      "command": "open_browser(target='Chrome')",
-                                      "status": "Successfully completed", "error": None})
-        elif s == "error":
-            self.show_backend_result({"success": False, "transcription": "...", "command": "Unknown",
-                                      "status": "Failed",
-                                      "error": "I couldn't understand your voice clearly. Please try again."})
-        else:
-            self.show_backend_result({"needs_confirmation": True,
-                                      "message": "This action might affect your system files. Are you sure you want to continue?"})
-
-    def mock_confirm_action(self):
-        # The page already shows the "processing" screen and starts the timeout.
-        threading.Thread(target=self._mock_finish_confirmed, daemon=True).start()
-
-    def _mock_finish_confirmed(self):
-        time.sleep(1.5)
-        self.show_backend_result({"success": True, "transcription": "Delete system file",
-                                  "command": "delete_file()", "status": "Executed successfully"})
-
-    def mock_cancel_action(self):
-        self.show_backend_result({"success": True, "transcription": "Delete system file",
-                                  "command": "delete_file()", "status": "Cancelled by you"})
+        self._js(f"linuxa.setAudioLevel({float(level)})")
 
 
 if __name__ == "__main__":

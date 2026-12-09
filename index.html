@@ -141,18 +141,19 @@ function showRes(a,b,c,e){clearTimeout(tm);last=[a,b,c,e||null];view('result',la
 function handle(r){clearTimeout(tm);try{if(!r||typeof r!='object')throw Error('Invalid response from backend');
 if(r.needs_confirmation){sfx('warn');return view('confirm',String(r.message||'Are you sure you want to continue?'))}
 const ok=r.success===true,c=(v,d,n)=>String(v||d).slice(0,n);
+if(ok)return view('mic');
 showRes(c(r.transcription,'...',160),c(r.command,'Unknown',160),c(r.status,ok?'Completed':'Failed',100),ok?null:c(r.error,'Something went wrong.',200))}catch(e){showRes('...','Unknown','Failed','Unexpected error: '+e.message)}}
 async function orbClick(){if(screen=='mic')startRec();else if(screen=='rec')stopRec()}
 async function startRec(){const r=await call('start_recording').catch(e=>({ok:false,error:e}));if(r&&r.ok===false)return showRes('...','Unknown','Failed','Couldn’t start recording: '+r.error);t0=Date.now();sfx('start');view('rec')}
 async function stopRec(){sfx('stop');view('busy');wait();const r=await call('stop_recording').catch(e=>({ok:false,error:e}));if(r&&r.ok===false)showRes('...','Unknown','Failed','Couldn’t process recording: '+r.error)}
 async function confirmYes(){sfx('ok');view('busy');wait();const r=await call('confirm').catch(e=>({ok:false,error:e}));if(r&&r.ok===false)showRes('...','Unknown','Failed','Couldn’t send the confirmation: '+r.error)}
 function confirmNo(){sfx('click');call('cancel')}
-window.linuxa={startListening(){if(['mic','result','settings'].includes(screen)){t0=Date.now();sfx('start');view('rec')}},stopListening(){if(screen=='rec'){sfx('stop');view('busy');wait()}},showBackendResult:handle,setAudioLevel:v=>{real=true;aud=Math.max(0,Math.min(1,+v||0))}};
+window.linuxa={startListening(){if(['mic','result','settings','busy','confirm'].includes(screen)){clearTimeout(tm);t0=Date.now();sfx('start');view('rec')}},stopListening(){if(screen=='rec'){sfx('stop');view('busy');wait()}},showBackendResult:handle,setAudioLevel:v=>{real=true;aud=Math.max(0,Math.min(1,+v||0))}};
 /* waves + title bounce */
 const cv=$('#w'),g=cv.getContext('2d');let T=0,L=0;
 function fit(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;g.setTransform(d,0,0,d,0,0)}
 addEventListener('resize',fit);fit();
-(function f(){T+=.016;const W=cv.clientWidth,H=cv.clientHeight,rec=mode=='rec';
+(function f(){T+=.016;const W=cv.clientWidth,H=cv.clientHeight,rec=mode=='rec';if(!W||!H){requestAnimationFrame(f);return}if(!cv.width||!cv.height)fit();
 const tg=rec?(real?aud:.4+.3*Math.sin(T*5)*Math.sin(T*2.3)+.1*Math.random()):mode=='busy'?.28:.1;L+=(tg-L)*.12;
 g.clearRect(0,0,W,H);const lt=document.documentElement.dataset.theme=='light',P=lt?['#6f8fee','#8574f0','#9a82f0','#7a9cf0','#8f7cf0','#72a8f0']:['#86a6ff','#9084ff','#a48cff','#8fabff','#9c88ff','#86b8ff'];
 g.shadowColor=lt?'rgba(150,110,255,.5)':'#c58bff';g.shadowBlur=lt?10:14;

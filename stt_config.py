@@ -9,7 +9,7 @@ LANGUAGE_MODE = "best_of_two"
 # كلمات بتساعد Whisper يتعرف على أسماء التطبيقات. لو طلعت أسوأ خليها ""
 #اخد اسامي الاوامر اللي هيدعمها بجد سواء من موديول 3 و 6 واسامي التطبيقات كمان وده بيحسن الاسماء الانجليزي الموجوده جوه العربي
 INITIAL_PROMPT = "Chrome,Spotify,Firefox,YouTube" 
-CONFIDENCE_THRESHOLD = 0.6
+CONFIDENCE_THRESHOLD = 0.5
 
 BEAM_SIZE = 5
 VAD_FILTER = True   # True يشيل الصمت تلقائيًا، لكن ممكن يقص أوامر قصيرة
@@ -33,17 +33,35 @@ HALLUCINATIONS.append(INITIAL_PROMPT)
 #اضيف الحاجات اللي ممكن تتكتب بطريقتين بعد ما اخد الاوامر
 # توحيد أسماء التطبيقات لحساب الدقة (بتتحط بالشكل المبسّط)
 APP_SYNONYMS = {
+
+    # Apps
     "كروم": "chrome",
     "كروميوم": "chromium",
+    "فايرفوكس": "firefox",
     "سبوتيفاي": "spotify",
     "سبوتفاي": "spotify",
-    "فايرفوكس": "firefox",
     "يوتيوب": "youtube",
     "جوجل": "google",
-    "الاله الحاسبه":"calculator",
-    "الحاسبه":"calculator",
-    "الاعدادات":"settings",
-    "الترمينال":"terminal",
-    "ترمينال":"terminal"
-    }
+
+    # System
+    "الترمينال": "terminal",
+    "ترمينال": "terminal",
+    "الإعدادات": "settings",
+    "الاعدادات": "settings",
+    "الحاسبة": "calculator",
+    "الآلة الحاسبة": "calculator",
+
+    # Common voice commands
+    "فولدر": "folder",
+    "فلدر": "folder",
+    "فايل": "file",
+    "ملف نصي": "text file",
+    "تيبل": "table",
+    "تيست": "test",
+    "بايثون": "python",
+    "جيت هب": "github",
+    "جيب هب": "github",
+    "في اس كود": "vscode",
+    "فيجوال ستوديو كود": "vscode",
+}
     

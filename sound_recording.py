@@ -3,11 +3,7 @@ import sounddevice as sd
 import soundfile as sf
 import numpy as np
 
-import scipy
-import librosa
 import webrtcvad
-import noisereduce as nr
-
 import time
 import threading
 
@@ -31,7 +27,7 @@ AUDIO_SUBTYPE = "PCM_16"
 MIN_RECORDING_DURATION = 0.5
 MAX_RECORDING_DURATION = 30
 
-SILENCE_DURATION = 2.5
+SILENCE_DURATION = 1.5
 
 VAD_FRAME_DURATION_MS = 30
 VAD_FRAME_SAMPLES = int(
@@ -40,7 +36,6 @@ VAD_FRAME_SAMPLES = int(
 
 VAD_AGGRESSIVENESS = 2
 
-ENABLE_NOISE_REDUCTION = True
 
 OUTPUT_FOLDER = Path("recorded_commands")
 OUTPUT_FOLDER.mkdir(parents=True, exist_ok=True)
@@ -69,8 +64,7 @@ class VoiceRecorder:
 
         self.finalizing = False
 
-        self.audio = None
-        self.processed_audio = None
+        self.audio = None        
 
         self.audio_path = None
         self.original_audio_path = None
@@ -119,7 +113,7 @@ class VoiceRecorder:
             self.audio_data = []
 
             self.audio = None
-            self.processed_audio = None
+
 
             self.audio_path = None
             self.original_audio_path = None
@@ -430,74 +424,10 @@ class VoiceRecorder:
     # Noise Reduction
     # ======================================
 
-    def reduce_noise(self):
-
-        if self.audio is None:
-            return False
-
-        if not ENABLE_NOISE_REDUCTION:
-
-            self.processed_audio = self.audio.copy()
-
-            print("Noise reduction is disabled.")
-
-            return True
-
-        try:
-
-            self.processed_audio = nr.reduce_noise(
-                y=self.audio,
-                sr=SAMPLE_RATE
-            )
-
-            print("Noise reduction completed successfully.")
-
-            return True
-
-        except Exception as e:
-
-            print("Noise reduction error:", e)
-
-            return False
 
     # ======================================
     # Save Processed Audio
     # ======================================
-
-    def save_audio(self):
-
-        if self.processed_audio is None:
-            return False
-
-        filename = (
-            f"command_{self.recording_id}.wav"
-        )
-
-        self.audio_path = (
-            self.output_folder / filename
-        )
-
-        try:
-
-            sf.write(
-                str(self.audio_path),
-                self.processed_audio,
-                SAMPLE_RATE,
-                subtype=AUDIO_SUBTYPE
-            )
-
-            print(
-                "Processed audio saved successfully:",
-                self.audio_path
-            )
-
-            return True
-
-        except Exception as e:
-
-            print("Processed audio save error:", e)
-
-            return False
 
     # ======================================
     # Notify GUI
@@ -587,29 +517,19 @@ class VoiceRecorder:
                 )
 
             # Save original audio
+
             if not self.save_original_audio():
 
                 raise RuntimeError(
-                    "Could not save original audio."
-                )
+                "Could not save original audio."
+    )
 
-            # Apply noise reduction
-            if not self.reduce_noise():
-
-                raise RuntimeError(
-                    "Noise reduction failed."
-                )
-
-            # Save processed audio
-            if not self.save_audio():
-
-                raise RuntimeError(
-                    "Could not save processed audio."
-                )
+            # Use original audio directly
+            self.audio_path = self.original_audio_path
 
             print(
-                "Audio finalization completed successfully."
-            )
+    "Audio finalization completed successfully."
+)
 
             success = True
 
