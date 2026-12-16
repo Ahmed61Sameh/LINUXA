@@ -176,6 +176,18 @@ Commands can mix Arabic and English, and one sentence can ask for several things
 - Command understanding depends on Gemini, so it needs a network connection and can misread unusual phrasing. Low-confidence speech is re-checked with the user before anything runs.
 - The wake word is a classifier trained on one voice, so other speakers may score lower.
 
+## Contributors
+
+LINUXA is a team project, built by:
+
+- **[@Ahmed61Sameh](https://github.com/Ahmed61Sameh)** - lead maintainer: wake word, speech recognition, command pipeline, executor, packaging and docs
+- **[@Ahmed2rizk-os](https://github.com/Ahmed2rizk-os)** - testing (`test.py`)
+- **[@yasmin-e-h](https://github.com/yasmin-e-h)** - graphical interface: `cl.py`, `cl_html.py`, `index.html`, `theme.py`
+- **[@amoncraft2006-netizen](https://github.com/amoncraft2006-netizen)** - early security validator
+- **[@Mkk456](https://github.com/Mkk456)** - task validation (`validation.py`)
+- **[@manolasayed0-ai](https://github.com/manolasayed0-ai)** - Gemini command-understanding prototype (`project_linuxa.ipynb`)
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
