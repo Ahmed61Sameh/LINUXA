@@ -2,6 +2,10 @@
 
 A voice assistant for Ubuntu. Say the wake word, speak a command in Egyptian Arabic or English, and LINUXA runs it on your machine and answers out loud.
 
+![LINUXA demo](docs/demo.gif)
+
+[Watch the demo (30s)](https://github.com/Ahmed61Sameh/LINUXA/releases/download/v1.0/linuxa-demo.mp4)
+
 LINUXA listens for the wake word "Linksa" in the background, records the command that follows, transcribes it with Whisper, turns it into a structured command with Gemini, checks whether that command is safe to run, executes it on the desktop, and speaks the result back in Egyptian Arabic.
 
 ## Features
