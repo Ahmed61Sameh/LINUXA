@@ -184,7 +184,7 @@ LINUXA is a team project, built by:
 - **Ahmed Khaled Ahmed** - voice recording and the wake word
 - **Yasmin Monei'a** - speech to text
 - **[@manolasayed0-ai](https://github.com/manolasayed0-ai)** (Manal) - the AI / LLM part
-- **[@amoncraft2006-netizen](https://github.com/amoncraft2006-netizen)** (Reem Hussein) - security, validation and task management
+- **[@amoncraft2006-netizen](https://github.com/amoncraft2006-netizen)** (Reem Hussein) - security and validation
 - **[@Ahmed2rizk-os](https://github.com/Ahmed2rizk-os)** (Ahmed Rizk) - OS execution
 - **[@yasmin-e-h](https://github.com/yasmin-e-h)** (Yasmin Essam) - the graphical interface
 - **[@Mkk456](https://github.com/Mkk456)** (Malak Kenawy) - text to speech
