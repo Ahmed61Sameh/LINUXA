@@ -181,8 +181,8 @@ Commands can mix Arabic and English, and one sentence can ask for several things
 LINUXA is a team project, built by:
 
 - **[@Ahmed61Sameh](https://github.com/Ahmed61Sameh)** (Ahmed Sameh) - lead maintainer; integration, wiring the modules together and adding logging
-- **Ahmed Khaled Ahmed** - voice recording and the wake word
-- **Yasmin Monei'a** - speech to text
+- **[@ahmedkhaled21-ml](https://github.com/ahmedkhaled21-ml)** (Ahmed Khaled Ahmed) - voice recording and the wake word
+- **[@yasminselimcom-creator](https://github.com/yasminselimcom-creator)** (Yasmin Monei'a) - speech to text
 - **[@manolasayed0-ai](https://github.com/manolasayed0-ai)** (Manal) - the AI / LLM part
 - **[@amoncraft2006-netizen](https://github.com/amoncraft2006-netizen)** (Reem Hussein) - security and validation
 - **[@Ahmed2rizk-os](https://github.com/Ahmed2rizk-os)** (Ahmed Rizk) - OS execution
