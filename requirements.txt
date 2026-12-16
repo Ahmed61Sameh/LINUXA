@@ -1,0 +1,29 @@
+# LINUXA - Python dependencies
+# Ubuntu also needs these system tools: ffmpeg (ffplay), xdg-utils, gio,
+# pactl (PulseAudio/PipeWire), nmcli, rfkill, bluetoothctl (bluez), acpi,
+# curl, brightnessctl, loginctl (systemd).
+
+# Audio input and wake word
+numpy
+sounddevice
+soundfile
+librosa
+joblib
+webrtcvad
+
+# Speech to text
+faster-whisper
+
+# Command understanding (Gemini)
+python-dotenv
+pydantic>=2.0
+langchain-core
+langchain-google-genai
+
+# Speech output
+edge-tts
+
+# Interfaces (terminal mode needs none of these)
+customtkinter
+pillow
+pywebview[qt]
