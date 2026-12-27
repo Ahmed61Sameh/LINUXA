@@ -14,7 +14,7 @@ LINUXA listens for the wake word "Linksa" in the background, records the command
 - **Desktop actions** - open and close apps, open websites, Google search, create, rename, list and delete files and folders (deletes go to the trash).
 - **System control** - volume, mute, brightness, lock screen, restart, shutdown, Wi-Fi, Bluetooth, airplane mode.
 - **System information** - time, date, CPU, RAM, disk, running processes, battery, weather.
-- **Safety checks** - destructive actions ask for confirmation first (terminal prompt, spoken yes/no, or the GUI confirmation screen), and `run_command` only accepts a small read-only allowlist.
+- **Safety checks** - destructive actions ask for confirmation first (terminal prompt, spoken yes/no, or the GUI confirmation screen), and `run_command` only accepts a short list of read-only commands (`date`, `df`, `free`, `uptime`, `whoami`, `acpi`).
 - **Spoken replies** - edge-tts with the Egyptian Arabic voice `ar-EG-SalmaNeural`, played with `ffplay`.
 - **Two front ends** - a terminal loop (`main.py`) and a graphical interface (`main_gui.py` with `index.html`).
 
@@ -66,6 +66,12 @@ A Linux desktop, tested on Ubuntu. These system tools are used:
 | `curl` | weather from `wttr.in` |
 | `ffplay` (ffmpeg) | playing the spoken reply |
 
+On Ubuntu the tools above come from these packages:
+
+```bash
+sudo apt install ffmpeg xdg-utils pulseaudio-utils brightnessctl network-manager rfkill bluez acpi curl
+```
+
 Python 3.10 or newer (developed on Python 3.14). The Python packages are in `requirements.txt`:
 
 ```bash
@@ -94,7 +100,7 @@ Two actions call `sudo -n` so they never wait for a password prompt. If you want
 
 ```
 # sudo visudo -f /etc/sudoers.d/linuxa
-ahmed ALL=(ALL) NOPASSWD: /usr/bin/brightnessctl, /usr/sbin/rfkill
+%sudo ALL=(ALL) NOPASSWD: /usr/bin/brightnessctl, /usr/sbin/rfkill
 ```
 
 Everything else runs as your user.
@@ -112,6 +118,8 @@ Graphical mode:
 ```bash
 python main_gui.py
 ```
+
+The first run downloads the Whisper `small` model (a few hundred megabytes), so give it a minute before the wake word answers.
 
 Say **Linksa**, wait for the activation line, then speak your command. A session stays open for 60 seconds after the last successful command, then LINUXA goes back to waiting for the wake word. In terminal mode the prompt `Is this what you said? (y/n)` appears when speech recognition is not confident.
 
